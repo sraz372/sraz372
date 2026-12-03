@@ -30,6 +30,19 @@
 
 `Python` · `FastAPI` · `httpx` · `SQLite` · `pytest`
 
+### [boss-auto-apply](https://github.com/sraz372/boss-auto-apply) — BOSS 直聘岗位采集与限速投递流水线
+
+在开源爬取 Skill 框架（MIT）上做本地落地，独立写了投递器，把「采集 → 清洗匹配 → 材料生成 → 投递」串成可以反复重跑的流水线。
+
+- 采集：DrissionPage + CDP 驱动真实浏览器，按「关键词 × 城市」分轮采集；遇到 `jobType=1901,1902` 一次传会全部返回空，改成单类型分轮再合并，累计 **3000+ 条**结构化岗位
+- 投递器：优先 attach 已开的调试浏览器（9222），收尾只关标签页不关浏览器，避免 cookie 没落盘被踢登录；110 秒间隔 + 单小时 30 条配额，已沟通自动跳过，命中「今日沟通上限」立刻停
+- 材料：按岗位类别生成招呼语 + 简历长图，渲染后做尺寸与清晰度校验
+- 实际跑量：累计投递 **238** 个岗位，日均 10–20 个；过滤层挡掉运维、硬件、销售等不匹配岗位
+
+`Python` · `DrissionPage` · Chrome DevTools Protocol · 自动化流水线
+
+> 架构源于 [zhansan379/boss-crawler-skill](https://github.com/zhansan379/boss-crawler-skill)；投递器、采集分轮、投递闸门为自写，LICENSE 双署名。
+
 ---
 
 ## 其他做过的东西
@@ -47,6 +60,7 @@
 
 `Python`（熟练）· `Shell`（基础）· `FastAPI` / `RESTful` / `uvicorn` ·
 `RAG` / `Prompt 设计` / `Embedding 向量检索` / `多模型降级调度` ·
+`DrissionPage` / `CDP` 浏览器自动化 ·
 `pytest` / `httpx` / `SQLite` · `PyTorch` · `PaddleDetection(PicoDet)` ·
 `Pandas` / `NumPy` / `Matplotlib` · `Linux(CentOS)` / `Docker` / `Git`
 
@@ -57,5 +71,5 @@
 邮箱：**3213131989@qq.com** ｜ 简历可私信索取
 
 <!--
-想把两个项目 Pin 到主页：主页右上 "Customize your pins" → 勾选 rag-campus-qa 与 llm-gateway。
+想把项目 Pin 到主页：主页右上 "Customize your pins" → 勾选 rag-campus-qa、llm-gateway 与 boss-auto-apply。
 -->
