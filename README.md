@@ -8,6 +8,16 @@
 
 ## 项目
 
+### [job-agent](https://github.com/sraz372/job-agent) — ReAct 求职岗位助手 Agent
+
+用 Function Calling 让模型自己决定「调哪个工具、调几次」，多步完成「找岗位 → 按薪资筛 → 查任职要求」，回答全部引自本地真实采集数据，可溯源到源文件。
+
+- 3 个工具自主调度（岗位列表 / 薪资筛选 / 知识库检索），接入 **121 条**真实采集岗位（成都 56 / 重庆 47 / 自贡 13 / 泸州 5），经本地网关接入智谱 GLM 与 DeepSeek，带重试与降级
+- 用工具层兜底自治轻量模型的三类不稳定行为：薪资字段复述丢失后按「公司+岗位」回查补全、无效方向参数自动忽略（漏检 8 条 → 13 条）、重复调用拦截与伪工具调用抑制
+- 交互式多轮问答（保留最近 6 轮 + `/reset` `/quiet` 上下文管理），全程零硬编码密钥走环境变量；设计取舍与踩坑记录写进 README
+
+`Python` · `OpenAI Function Calling` · `ReAct` · `多轮上下文` · `结构化工具返回`
+
 ### [rag-campus-qa](https://github.com/sraz372/rag-campus-qa) — 本地文档 RAG 问答服务
 
 文档解析 → 切片 → 向量化 → 检索 → 带引用作答，检索不到就明确拒答，不让模型自由发挥。
@@ -58,7 +68,7 @@
 ## 技能
 
 `Python`（熟练）· `Shell`（基础）· `FastAPI` / `RESTful` / `uvicorn` ·
-`RAG` / `Prompt 设计` / `Embedding 向量检索` / `多模型降级调度` ·
+`RAG` / `Prompt 设计` / `Embedding 向量检索` / `多模型降级调度` / `Function Calling` / `ReAct` 工具调度 ·
 `DrissionPage` / `CDP` 浏览器自动化 ·
 `pytest` / `httpx` / `SQLite` · `PyTorch` · `PaddleDetection(PicoDet)` ·
 `Pandas` / `NumPy` / `Matplotlib` · `Linux(CentOS)` / `Docker` / `Git`
