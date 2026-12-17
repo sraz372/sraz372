@@ -8,13 +8,14 @@
 
 ## 项目
 
-### [job-agent](https://github.com/sraz372/job-agent) — ReAct 求职岗位助手 Agent
+### [job-agent](https://github.com/sraz372/job-agent) — 求职岗位助手：ReAct 单智能体 + LangGraph 多智能体
 
-用 Function Calling 让模型自己决定「调哪个工具、调几次」，多步完成「找岗位 → 按薪资筛 → 查任职要求」，回答全部引自本地真实采集数据，可溯源到源文件。
+用 Function Calling 让模型自己决定「调哪个工具、调几次」，多步完成「找岗位 → 按薪资筛 → 查任职要求」，回答全部引自本地真实采集数据，可溯源到源文件。同一套工具给了两种编排：`react_agent.py` 单 Agent 循环，`langgraph_agent.py` 用 LangGraph 的 Supervisor 调度三个专职 Agent。
 
-- 3 个工具自主调度（岗位列表 / 薪资筛选 / 知识库检索），接入 **121 条**真实采集岗位（成都 56 / 重庆 47 / 自贡 13 / 泸州 5），经本地网关接入智谱 GLM 与 DeepSeek，带重试与降级
+- ReAct 版：3 个工具自主调度（岗位列表 / 薪资筛选 / 知识库检索），接入 **121 条**真实采集岗位（成都 56 / 重庆 47 / 自贡 13 / 泸州 5），经本地网关接入智谱 GLM 与 DeepSeek，带重试与降级
+- LangGraph 版：Supervisor 拆子问题路由 → 岗位检索 / 薪资筛选 / JD 解读三个 Agent 各持一个工具 → Synthesize 只按 evidence 写答案；State 用 `Annotated[list, operator.add]` 累积证据，routes 去重防转圈，支持 `LG_FAKE=1` 干跑单测
+- 采集器两套对照：DrissionPage（CDP 直连）与 Playwright（自动等待 + storage_state 登录态），产物同格式；命中验证页直接失败不硬刷
 - 在工具层兜住轻量模型的三类不稳定行为：薪资字段复述丢失后按「公司+岗位」回查补全、无效方向参数自动忽略（漏检 8 条 → 13 条）、重复调用拦截与伪工具调用抑制
-- 交互式多轮问答（保留最近 6 轮 + `/reset` `/quiet` 上下文管理），全程零硬编码密钥走环境变量；设计取舍与踩坑记录写进 README
 
 <img src="assets/job-agent-demo.png" alt="job-agent 真实运行：三轮追问" width="820">
 
@@ -22,7 +23,7 @@
 >
 > 演示时使用完整本地环境（网关 + RAG 服务 + 数据集），仓库内的精简版可直接跑
 
-`Python` · `OpenAI Function Calling` · `ReAct` · `多轮上下文` · `结构化工具返回`
+`Python` · `OpenAI Function Calling` · `ReAct` · `LangGraph`（Supervisor 多 Agent）· `Playwright` · `多轮上下文`
 
 ### [rag-campus-qa](https://github.com/sraz372/rag-campus-qa) — 本地文档 RAG 问答服务
 
@@ -39,8 +40,8 @@
 
 把 DeepSeek / 通义千问 / Kimi 收进一个 OpenAI 兼容接口，客户端只改 `base_url`。
 
-- 五层可靠性：指数退避重试 → 跨厂商自动降级 → 熔断（连续失败 3 次冷却 60s）→ 每 key 每分钟限流 → SQLite 分次记账
-- 6 条单元测试覆盖降级、熔断、不可重试状态码、全部失败、计价与指定厂商，全部通过
+- 五层可靠性：指数退避重试 → 跨厂商自动降级 → 熔断（连续失败 3 次冷却 60s）→ 每 key **Redis 滑动窗口限流**（ZSET + Lua 原子，多副本共享计数）→ SQLite 分次记账
+- **11 条单元测试**覆盖降级、熔断、不可重试状态码、全部失败、计价与指定厂商，以及限流命中、窗口滑动、20 线程抢 5 配额只过 5、Redis 掉线自动降级；Redis 起不来时自动退回进程内令牌桶，服务不中断
 - 演练故意配错主 key：`401`（139 ms）后自动切备用厂商 `200`，总耗时 **832 ms**，账本正确记录降级 1 次
 - 真实调用计价核对：973 ms、入 17 / 出 19 token、**¥0.000186**，与单价公式逐项一致；自建面板 20s 刷新成功率、降级次数、P95 与当日花费
 
@@ -52,7 +53,7 @@
 
 - 采集：DrissionPage + CDP 驱动真实浏览器，按「关键词 × 城市」分轮采集，结构化入库并记录原始/滤除/入库数量
 - 硬筛：标题命中白名单、排除黑名单词与行业；学历只留「不限 / 大专 / 中专及以下」，经验只留「不限 / 应届 / 一年内」；已投公司跨运行目录去重，按关键词/实习/Python/偏好城市打分，过门槛才入选
-- 投递：attach 已开的调试浏览器（9222），110 秒间隔、单小时 ≤45 条；已沟通自动跳过，命中「今日沟通上限」立刻停
+- 投递：attach 已开的调试浏览器（9222），110 秒间隔、单小时硬上限 ≤30 条；已沟通自动跳过，命中「今日沟通上限」立刻停
 - 材料：按岗位标题套招呼语，用 `profile.json` 资料本地渲染竖版简历长图，渲染后校验尺寸与清晰度
 - 记账：投递记录写 `apply_send_log.jsonl`，一家一行，重复跑自动跳过，不重复打扰同一 HR
 
@@ -75,7 +76,8 @@
 
 `Python`（熟练）· `Shell`（基础）· `FastAPI` / `RESTful` / `uvicorn` ·
 `RAG` / `Prompt 设计` / `Embedding 向量检索` / `多模型降级调度` / `Function Calling` / `ReAct` 工具调度 ·
-`DrissionPage` / `CDP` 浏览器自动化 ·
+`LangGraph`（Supervisor 多 Agent 编排）· `Redis`（ZSET 滑动窗口限流 + Lua）·
+`DrissionPage` / `Playwright` / `CDP` 浏览器自动化 ·
 `pytest` / `httpx` / `SQLite` · `PyTorch` · `PaddleDetection(PicoDet)` ·
 `Pandas` / `NumPy` / `Matplotlib` · `Linux(CentOS)` / `Docker` / `Git`
 
