@@ -19,6 +19,8 @@
 <img src="assets/job-agent-demo.png" alt="job-agent 真实运行：三轮追问" width="820">
 
 > 真实运行：自贡岗位查询 → 5K 以上筛选 → 换城市追问任职要求（自动切工具），全过程可复现
+>
+> 演示时使用完整本地环境（网关 + RAG 服务 + 数据集），仓库内的精简版可直接跑
 
 `Python` · `OpenAI Function Calling` · `ReAct` · `多轮上下文` · `结构化工具返回`
 
