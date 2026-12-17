@@ -19,6 +19,7 @@
 <img src="assets/job-agent-demo.png" alt="job-agent 真实运行：三轮追问" width="820">
 
 > 真实运行：自贡岗位查询 → 5K 以上筛选 → 换城市追问任职要求（自动切工具），全过程可复现
+
 `Python` · `OpenAI Function Calling` · `ReAct` · `多轮上下文` · `结构化工具返回`
 
 ### [rag-campus-qa](https://github.com/sraz372/rag-campus-qa) — 本地文档 RAG 问答服务
