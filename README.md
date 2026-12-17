@@ -16,6 +16,9 @@
 - 在工具层兜住轻量模型的三类不稳定行为：薪资字段复述丢失后按「公司+岗位」回查补全、无效方向参数自动忽略（漏检 8 条 → 13 条）、重复调用拦截与伪工具调用抑制
 - 交互式多轮问答（保留最近 6 轮 + `/reset` `/quiet` 上下文管理），全程零硬编码密钥走环境变量；设计取舍与踩坑记录写进 README
 
+<img src="assets/job-agent-demo.png" alt="job-agent 真实运行：三轮追问" width="820">
+
+> 真实运行：自贡岗位查询 → 5K 以上筛选 → 换城市追问任职要求（自动切工具），全过程可复现
 `Python` · `OpenAI Function Calling` · `ReAct` · `多轮上下文` · `结构化工具返回`
 
 ### [rag-campus-qa](https://github.com/sraz372/rag-campus-qa) — 本地文档 RAG 问答服务
